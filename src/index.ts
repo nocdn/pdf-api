@@ -1,10 +1,15 @@
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { rateLimiter } from "hono-rate-limiter";
+import pdf from "./pdf";
 
 const defaultPort = Number.parseInt("1140", 10);
 const configuredPort = Number.parseInt(process.env.PORT ?? "", 10);
 const port = Number.isNaN(configuredPort) ? defaultPort : configuredPort;
+
+const maxFileSizeMB =
+  Number.parseInt(process.env.MAX_FILE_SIZE_MB ?? "", 10) || 200;
+const maxRequestBodySize = maxFileSizeMB * 1024 * 1024;
 
 const mainWindowMs = Number.parseInt(process.env.RATE_LIMIT_WINDOW_MS ?? "", 10) || 15 * 60 * 1000;
 const mainLimit = Number.parseInt(process.env.RATE_LIMIT_MAX ?? "", 10) || 100;
@@ -46,9 +51,12 @@ app.get("/api", (c) => {
   });
 });
 
+app.route("/api/pdf", pdf);
+
 const server = Bun.serve({
   fetch: app.fetch,
   port,
+  maxRequestBodySize,
 });
 
 console.log(`Listening on http://localhost:${server.port}`);

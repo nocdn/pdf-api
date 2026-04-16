@@ -10,6 +10,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: ${PORT:-1140}
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-200}
     ports:
       - "${PORT:-1140}:${PORT:-1140}"
     restart: always
